@@ -6,8 +6,32 @@ await client.connect();
 
 const products = client.db("marketplace").collection("products")
 
-const result = await products.find().toArray();
+await products.createIndex({
+  "categories.id": 1,
+});
+
+const result = await products
+  .find({
+    "categories.id": "accessories",
+  })
+  .toArray();
 
 console.log(result);
+
+const plan = await products
+  .find({
+    "categories.id": "accessories",
+  })
+  .explain("executionStats");
+
+console.dir(
+  {
+    winningPlan: plan.queryPlanner.winningPlan,
+    totalDocsExamined: plan.executionStats.totalDocsExamined,
+    totalKeysExamined: plan.executionStats.totalKeysExamined,
+    nReturned: plan.executionStats.nReturned,
+  },
+  { depth: null },
+);
 
 await client.close()
